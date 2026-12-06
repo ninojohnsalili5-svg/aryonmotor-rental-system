@@ -10,4 +10,10 @@ public class Camera extends Equipment {
     public double calculateFee(int days) {
         return getDailyRate() * days + deposit;
     }
+
+    @Override
+    public void displayInfo() {
+        super.displayInfo();
+        System.out.println("   Deposit: " + deposit);
+    }
 }
