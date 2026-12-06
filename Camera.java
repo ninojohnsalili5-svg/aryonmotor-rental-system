@@ -1,0 +1,13 @@
+public class Camera extends Equipment {
+    private double deposit;
+
+    public Camera(String id, String name, double dailyRate, double deposit) {
+        super(id, name, dailyRate);
+        this.deposit = deposit;
+    }
+
+    @Override
+    public double calculateFee(int days) {
+        return getDailyRate() * days + deposit;
+    }
+}
