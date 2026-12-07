@@ -1,7 +1,7 @@
-public class Camera extends Equipment {
+public class Motorcycle extends Equipment {
     private double deposit;
 
-    public Camera(String id, String name, double dailyRate, double deposit) {
+    public Motorcycle(String id, String name, double dailyRate, double deposit) {
         super(id, name, dailyRate);
         this.deposit = deposit;
     }
