@@ -1,3 +1,4 @@
+
 import java.util.Scanner;
 
 public class RentalApp {
@@ -13,6 +14,7 @@ public class RentalApp {
             System.out.println();
             System.out.println("[1] View equipment");
             System.out.println("[2] Rent");
+            System.out.println("[3] Return equipment");
             System.out.println("[0] Exit");
             System.out.print("Choose an option: ");
 
@@ -22,14 +24,21 @@ public class RentalApp {
                 case "1":
                     viewEquipment(items);
                     break;
+
                 case "2":
                     rentEquipment(items, scanner);
                     break;
+
+                case "3":
+                    returnEquipment(items, scanner);
+                    break;
+
                 case "0":
                     running = false;
                     break;
+
                 default:
-                    System.out.println("Invalid option. Please enter 1, 2, or 0.");
+                    System.out.println("Invalid option. Please enter 1, 2, 3, or 0.");
                     break;
             }
         }
@@ -47,16 +56,22 @@ public class RentalApp {
         System.out.println();
         EquipmentData.displayAll(items);
 
-        // Keep asking until the ID exists and the item is not already rented.
         Equipment chosen = null;
+
         while (chosen == null) {
-            System.out.print("Enter the Equipment ID to rent: ");
+            System.out.print("Enter the Equipment ID to rent (or 0 to cancel): ");
             String id = scanner.nextLine().trim();
+
+            if (id.equals("0")) {
+                System.out.println("Rental cancelled.");
+                return;
+            }
+
             Equipment found = findById(items, id);
 
             if (found == null) {
                 System.out.println("No equipment found with ID '" + id + "'. Try again.");
-            } else if (found.getStatus().equals("Rented")) {
+            } else if (found.getStatus().equalsIgnoreCase("Rented")) {
                 System.out.println(found.getId() + " is already rented. Choose another item.");
             } else {
                 chosen = found;
@@ -65,13 +80,61 @@ public class RentalApp {
 
         int days = readDays(scanner);
 
-        // Use the interface type to perform the rental.
         Rentable rentable = chosen;
         rentable.rent(days);
 
-        // The fee depends on the concrete type, so it is calculated on Equipment.
         double fee = chosen.calculateFee(days);
+
         printSummary(chosen, days, fee);
+    }
+
+    private static void returnEquipment(Equipment[] items, Scanner scanner) {
+        System.out.println();
+        System.out.println("=== Return Equipment ===");
+
+        boolean hasRentedItem = false;
+
+        for (Equipment item : items) {
+            if (item.getStatus().equalsIgnoreCase("Rented")) {
+                item.displayInfo();
+                hasRentedItem = true;
+            }
+        }
+
+        if (!hasRentedItem) {
+            System.out.println("No equipment is currently rented.");
+            return;
+        }
+
+        while (true) {
+            System.out.print("Enter the Equipment ID to return (or 0 to cancel): ");
+            String id = scanner.nextLine().trim();
+
+            if (id.equals("0")) {
+                System.out.println("Return cancelled.");
+                return;
+            }
+
+            Equipment found = findById(items, id);
+
+            if (found == null) {
+                System.out.println("No equipment found with ID '" + id + "'. Try again.");
+
+            } else if (found.getStatus().equalsIgnoreCase("Available")) {
+                System.out.println(found.getId() + " is already available.");
+
+            } else if (found.getStatus().equalsIgnoreCase("Rented")) {
+                Rentable rentable = found;
+                rentable.returnItem();
+
+                System.out.println(found.getId() + " has been returned successfully.");
+                System.out.println("Status: " + found.getStatus());
+                break;
+
+            } else {
+                System.out.println("Invalid equipment status.");
+            }
+        }
     }
 
     private static Equipment findById(Equipment[] items, String id) {
@@ -80,6 +143,7 @@ public class RentalApp {
                 return item;
             }
         }
+
         return null;
     }
 
@@ -90,10 +154,13 @@ public class RentalApp {
 
             try {
                 int days = Integer.parseInt(input);
+
                 if (days >= 1) {
                     return days;
                 }
+
                 System.out.println("The number of days must be at least 1.");
+
             } catch (NumberFormatException e) {
                 System.out.println("Please enter a whole number of days.");
             }
