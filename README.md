@@ -32,6 +32,12 @@ All equipment records are sample data stored in an array when the program starts
 - Validate non-numeric rental days and days less than 1.
 - Repeat the menu until the user chooses Exit.
 
+## Class Diagram
+
+The following UML class diagram shows the structure of the Equipment Rental System, including its classes, interface, inheritance, and relationships.
+
+![UML Class Diagram](ClassDiagram.png)
+
 ## How to Run
 
 1. Clone the repository:
